@@ -1,3 +1,8 @@
+// ===========================================================
+// VisCrypto Studio Pro
+// Main Orchestration Controller
+// ===========================================================
+
 document.addEventListener("DOMContentLoaded", () => {
     // Navigation & Tabs
     const navTabs = document.querySelectorAll(".nav-tab");
@@ -376,47 +381,76 @@ document.addEventListener("DOMContentLoaded", () => {
         mergeBtn.disabled = true;
     });
 
-    // 6. Live Telemetry Update
+    // 6. Live Telemetry Update & Histogram Rendering
     function updateLiveTelemetry() {
-        if (!share1Canvas.width) return;
+        let histData = new Array(256).fill(0);
 
-        const w = share1Canvas.width;
-        const h = share1Canvas.height;
-        const shareData = s1Ctx.getImageData(0, 0, w, h);
-        
-        let srcData = null;
-        if (sourceCanvas.width) {
-            srcData = srcCtx.getImageData(0, 0, sourceCanvas.width, sourceCanvas.height);
+        if (share1Canvas.width && share1Canvas.width > 0) {
+            const w = share1Canvas.width;
+            const h = share1Canvas.height;
+            const shareData = s1Ctx.getImageData(0, 0, w, h);
+            
+            let srcData = null;
+            if (sourceCanvas.width) {
+                srcData = srcCtx.getImageData(0, 0, sourceCanvas.width, sourceCanvas.height);
+            }
+
+            let decData = null;
+            if (compositeCanvas.width) {
+                decData = compCtx.getImageData(0, 0, compositeCanvas.width, compositeCanvas.height);
+            }
+
+            const metrics = VisualCrypto.computeTelemetry(srcData, decData, shareData);
+
+            entropyVal.textContent = metrics.entropy + " Bits";
+            mseVal.textContent = metrics.mse;
+            psnrVal.textContent = metrics.psnr + " dB";
+
+            histData = metrics.histogram || histData;
+        } else {
+            entropyVal.textContent = "0.0000 Bits";
+            mseVal.textContent = "0.00";
+            psnrVal.textContent = "0.00 dB";
         }
 
-        let decData = null;
-        if (compositeCanvas.width) {
-            decData = compCtx.getImageData(0, 0, compositeCanvas.width, compositeCanvas.height);
-        }
-
-        const metrics = VisualCrypto.computeTelemetry(srcData, decData, shareData);
-
-        entropyVal.textContent = metrics.entropy + " Bits";
-        mseVal.textContent = metrics.mse;
-        psnrVal.textContent = metrics.psnr + " dB";
-
-        renderHistogram(metrics.histogram);
+        renderHistogram(histData);
     }
 
     function renderHistogram(histData) {
+        if (!histogramCanvas || !histData || histData.length === 0) return;
+
         const hCtx = histogramCanvas.getContext("2d");
-        const w = histogramCanvas.width = histogramCanvas.offsetWidth;
+        
+        // Auto-scale width dynamically from container
+        const containerWidth = histogramCanvas.parentElement ? histogramCanvas.parentElement.clientWidth - 40 : 600;
+        const w = histogramCanvas.width = containerWidth > 0 ? containerWidth : 600;
         const h = histogramCanvas.height = 180;
 
         hCtx.clearRect(0, 0, w, h);
+
         const maxVal = Math.max(...histData) || 1;
 
-        hCtx.fillStyle = "rgba(79, 172, 254, 0.7)";
-        const barWidth = w / 256;
+        // Subtle background grid lines
+        hCtx.strokeStyle = "rgba(255, 255, 255, 0.05)";
+        hCtx.lineWidth = 1;
+        for (let y = 0; y <= h; y += 45) {
+            hCtx.beginPath();
+            hCtx.moveTo(0, y);
+            hCtx.lineTo(w, y);
+            hCtx.stroke();
+        }
 
+        // Gradient fill
+        const gradient = hCtx.createLinearGradient(0, h, 0, 0);
+        gradient.addColorStop(0, "rgba(0, 242, 254, 0.2)");
+        gradient.addColorStop(1, "rgba(0, 242, 254, 0.8)");
+        hCtx.fillStyle = gradient;
+
+        // Render 256 intensity bins
+        const barWidth = w / 256;
         for (let i = 0; i < 256; i++) {
-            const barHeight = (histData[i] / maxVal) * h;
-            hCtx.fillRect(i * barWidth, h - barHeight, barWidth, barHeight);
+            const barHeight = (histData[i] / maxVal) * (h - 10);
+            hCtx.fillRect(i * barWidth, h - barHeight, barWidth + 0.5, barHeight);
         }
     }
 

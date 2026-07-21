@@ -1,180 +1,229 @@
-const VisualCrypto = {
-    /* Binarization Engine
-     */
-    binarizeImage(imageData, threshold) {
-        const data = imageData.data;
-        const binaryMatrix = new Uint8Array(imageData.width * imageData.height);
+// ===========================================================
+// VisCrypto Studio Pro
+// Core Cryptographic & Steganographic Algorithm Engine
+// ===========================================================
 
-        for (let i = 0; i < binaryMatrix.length; i++) {
-            const r = data[i * 4];
-            const g = data[i * 4 + 1];
-            const b = data[i * 4 + 2];
-            const luminance = 0.299 * r + 0.587 * g + 0.114 * b;
-            binaryMatrix[i] = luminance >= threshold ? 1 : 0;
+const VisualCrypto = {
+    /**
+     * Binarizes an ImageData object based on a threshold value (0-255).
+     */
+    binarizeImage(imgData, threshold) {
+        const data = imgData.data;
+        const binaryMatrix = new Uint8Array(data.length / 4);
+
+        for (let i = 0; i < data.length; i += 4) {
+            const r = data[i];
+            const g = data[i + 1];
+            const b = data[i + 2];
+            const gray = 0.299 * r + 0.587 * g + 0.114 * b;
+            binaryMatrix[i / 4] = gray >= threshold ? 1 : 0;
         }
+
         return binaryMatrix;
     },
 
-    /* Standard Naor-Shamir 2-Share Binary Engine
+    /**
+     * Naor-Shamir (2,2) Binary Visual Secret Sharing Subpixel Matrix Expansion
      */
     generateShares(binaryMatrix, width, height, ctx1, ctx2) {
-        const destWidth = width * 2;
-        const destHeight = height * 2;
-        
-        const imgData1 = ctx1.createImageData(destWidth, destHeight);
-        const imgData2 = ctx2.createImageData(destWidth, destHeight);
+        const shareW = width * 2;
+        const shareH = height * 2;
 
+        const share1Data = ctx1.createImageData(shareW, shareH);
+        const share2Data = ctx2.createImageData(shareW, shareH);
+
+        const d1 = share1Data.data;
+        const d2 = share2Data.data;
+
+        // Subpixel matrices for 2x2 expansion
+        // 0 = White, 1 = Black
         const patterns = [
-            { s1: [1, 0, 0, 1], s2: [1, 0, 0, 1] }, 
-            { s1: [0, 1, 1, 0], s2: [0, 1, 1, 0] }  
+            [[1, 0], [0, 1]], // Pattern A
+            [[0, 1], [1, 0]]  // Pattern B
         ];
 
         for (let y = 0; y < height; y++) {
             for (let x = 0; x < width; x++) {
-                const sourceIndex = y * width + x;
-                const isPixelWhite = binaryMatrix[sourceIndex] === 1;
+                const pixelIdx = y * width + x;
+                const pixelValue = binaryMatrix[pixelIdx];
 
-                const usePatternB = Math.random() >= 0.5;
-                const pattern = usePatternB ? patterns[1] : patterns[0];
+                // Randomly select base pattern A or B
+                const patternIdx = Math.floor(Math.random() * 2);
+                const p1 = patterns[patternIdx];
+                let p2;
 
-                let s1Block = [...pattern.s1];
-                let s2Block = isPixelWhite ? [...s1Block] : s1Block.map(bit => bit === 1 ? 0 : 1);
+                if (pixelValue === 1) { // White pixel: identical shares
+                    p2 = p1;
+                } else { // Black pixel: complementary shares
+                    p2 = [
+                        [1 - p1[0][0], 1 - p1[0][1]],
+                        [1 - p1[1][0], 1 - p1[1][1]]
+                    ];
+                }
 
-                this._writeSubBlock(imgData1, x * 2, y * 2, destWidth, s1Block);
-                this._writeSubBlock(imgData2, x * 2, y * 2, destWidth, s2Block);
+                // Render 2x2 subpixels into share buffers
+                for (let py = 0; py < 2; py++) {
+                    for (let px = 0; px < 2; px++) {
+                        const sx = x * 2 + px;
+                        const sy = y * 2 + py;
+                        const targetIdx = (sy * shareW + sx) * 4;
+
+                        const val1 = p1[py][px] === 1 ? 0 : 255;
+                        const val2 = p2[py][px] === 1 ? 0 : 255;
+
+                        d1[targetIdx]     = val1;
+                        d1[targetIdx + 1] = val1;
+                        d1[targetIdx + 2] = val1;
+                        d1[targetIdx + 3] = 255;
+
+                        d2[targetIdx]     = val2;
+                        d2[targetIdx + 1] = val2;
+                        d2[targetIdx + 2] = val2;
+                        d2[targetIdx + 3] = 255;
+                    }
+                }
             }
         }
 
-        return { share1: imgData1, share2: imgData2 };
+        return { share1: share1Data, share2: share2Data };
     },
 
-    /*Bitwise XOR RGB Encryption Protocol
+    /**
+     * Bitwise XOR Color RGB Cryptographic Secret Sharing
      */
-    generateRGBShares(sourceImgData, width, height, ctx1, ctx2) {
-        const imgData1 = ctx1.createImageData(width, height);
-        const imgData2 = ctx2.createImageData(width, height);
-        
-        const src = sourceImgData.data;
-        const s1 = imgData1.data;
-        const s2 = imgData2.data;
+    generateRGBShares(imgData, width, height, ctx1, ctx2) {
+        const share1Data = ctx1.createImageData(width, height);
+        const share2Data = ctx2.createImageData(width, height);
+
+        const src = imgData.data;
+        const d1 = share1Data.data;
+        const d2 = share2Data.data;
 
         for (let i = 0; i < src.length; i += 4) {
-            const r1 = Math.floor(Math.random() * 256);
-            const g1 = Math.floor(Math.random() * 256);
-            const b1 = Math.floor(Math.random() * 256);
+            // Generate pseudo-random RGB key share
+            const rKey = Math.floor(Math.random() * 256);
+            const gKey = Math.floor(Math.random() * 256);
+            const bKey = Math.floor(Math.random() * 256);
 
-            s1[i]     = r1;
-            s1[i + 1] = g1;
-            s1[i + 2] = b1;
-            s1[i + 3] = 255;
+            // Share 1: Key
+            d1[i]     = rKey;
+            d1[i + 1] = gKey;
+            d1[i + 2] = bKey;
+            d1[i + 3] = 255;
 
-            s2[i]     = src[i] ^ r1;
-            s2[i + 1] = src[i + 1] ^ g1;
-            s2[i + 2] = src[i + 2] ^ b1;
-            s2[i + 3] = 255;
+            // Share 2: Source XOR Key
+            d2[i]     = src[i] ^ rKey;
+            d2[i + 1] = src[i + 1] ^ gKey;
+            d2[i + 2] = src[i + 2] ^ bKey;
+            d2[i + 3] = 255;
         }
 
-        return { share1: imgData1, share2: imgData2 };
+        return { share1: share1Data, share2: share2Data };
     },
 
-    /* LSB Steganography Engine: Conceals a Share inside a Cover Image
+    /**
+     * Least Significant Bit (LSB) Steganography - Conceal Share into Cover Photo
      */
-    embedLSB(coverImgData, shareImgData) {
-        const cover = coverImgData.data;
-        const share = shareImgData.data;
-        const stegoData = new ImageData(new Uint8ClampedArray(cover), coverImgData.width, coverImgData.height);
+    embedLSB(coverImageData, shareImageData) {
+        const cover = coverImageData.data;
+        const share = shareImageData.data;
+        const stegoData = new ImageData(
+            new Uint8ClampedArray(cover),
+            coverImageData.width,
+            coverImageData.height
+        );
         const stego = stegoData.data;
 
-        for (let i = 0; i < stego.length; i += 4) {
-            if (i < share.length) {
-                // Hide top 2 bits of share into lower 2 bits of cover image
-                stego[i]     = (stego[i] & 0xFC) | ((share[i] >> 6) & 0x03);
-                stego[i + 1] = (stego[i + 1] & 0xFC) | ((share[i + 1] >> 6) & 0x03);
-                stego[i + 2] = (stego[i + 2] & 0xFC) | ((share[i + 2] >> 6) & 0x03);
-            }
+        for (let i = 0; i < cover.length; i += 4) {
+            // Obtain binarized luminance bit of secret share pixel
+            const shareAvg = (share[i] + share[i + 1] + share[i + 2]) / 3;
+            const secretBit = shareAvg > 128 ? 1 : 0;
+
+            // Clear LSB of cover red channel and insert secret bit
+            stego[i] = (cover[i] & 0xFE) | secretBit;
         }
+
         return stegoData;
     },
 
-    /* LSB Steganography Engine: Extracts concealed share back out from a Stego carrier
+    /**
+     * Extract Secret Share from LSB Stego Carrier
      */
-    extractLSB(stegoImgData) {
-        const stego = stegoImgData.data;
-        const extractedData = new ImageData(stegoImgData.width, stegoImgData.height);
-        const extracted = extractedData.data;
+    extractLSB(stegoImageData) {
+        const stego = stegoImageData.data;
+        const extractedData = new ImageData(stegoImageData.width, stegoImageData.height);
+        const ext = extractedData.data;
 
         for (let i = 0; i < stego.length; i += 4) {
-            extracted[i]     = (stego[i] & 0x03) << 6;
-            extracted[i + 1] = (stego[i + 1] & 0x03) << 6;
-            extracted[i + 2] = (stego[i + 2] & 0x03) << 6;
-            extracted[i + 3] = 255;
+            // Extract LSB from red channel
+            const bit = stego[i] & 1;
+            const val = bit === 1 ? 255 : 0;
+
+            ext[i]     = val;
+            ext[i + 1] = val;
+            ext[i + 2] = val;
+            ext[i + 3] = 255;
         }
+
         return extractedData;
     },
 
-    /* Telemetry Calculations: Shannon Entropy, MSE, and PSNR */
-    computeTelemetry(sourceImgData, decryptedImgData, shareImgData) {
-        // 1. Shannon Entropy Calculation on Share 1
-        const shareData = shareImgData.data;
+    /**
+     * Real-time Cryptographic Telemetry Engine
+     */
+    computeTelemetry(srcData, decData, shareData) {
+        let entropy = 0.0;
+        let mse = 0.0;
+        let psnr = "0.00";
         const histogram = new Array(256).fill(0);
-        
-        for (let i = 0; i < shareData.length; i += 4) {
-            const gray = Math.round(0.299 * shareData[i] + 0.587 * shareData[i+1] + 0.114 * shareData[i+2]);
-            histogram[gray]++;
-        }
 
-        const totalPixels = shareImgData.width * shareImgData.height;
-        let entropy = 0;
-        
-        for (let i = 0; i < 256; i++) {
-            if (histogram[i] > 0) {
-                const p = histogram[i] / totalPixels;
-                entropy -= p * (Math.log2 ? Math.log2(p) : Math.log(p) / Math.LN2);
+        if (shareData && shareData.data) {
+            const data = shareData.data;
+            const totalPixels = data.length / 4;
+
+            // Calculate histogram distribution and Shannon entropy
+            for (let i = 0; i < data.length; i += 4) {
+                const intensity = Math.round(0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2]);
+                histogram[intensity]++;
+            }
+
+            for (let i = 0; i < 256; i++) {
+                if (histogram[i] > 0) {
+                    const p = histogram[i] / totalPixels;
+                    entropy -= p * Math.log2(p);
+                }
             }
         }
 
-        // 2. Mean Squared Error (MSE) & PSNR Calculation
-        let mse = 0;
-        if (sourceImgData && decryptedImgData) {
-            const src = sourceImgData.data;
-            const dec = decryptedImgData.data;
-            const minLen = Math.min(src.length, dec.length);
+        // Calculate MSE and PSNR if original and decrypted datasets exist
+        if (srcData && decData && srcData.data.length === decData.data.length) {
+            const s = srcData.data;
+            const d = decData.data;
+            let sumSquaredErr = 0;
 
-            for (let i = 0; i < minLen; i += 4) {
-                const diffR = src[i] - dec[i];
-                const diffG = src[i + 1] - dec[i + 1];
-                const diffB = src[i + 2] - dec[i + 2];
-                mse += (diffR * diffR + diffG * diffG + diffB * diffB) / 3;
+            for (let i = 0; i < s.length; i += 4) {
+                const errR = s[i] - d[i];
+                const errG = s[i + 1] - d[i + 1];
+                const errB = s[i + 2] - d[i + 2];
+                sumSquaredErr += (errR * errR + errG * errG + errB * errB) / 3;
             }
-            mse = mse / (minLen / 4);
-        }
 
-        const psnr = mse === 0 ? 99.99 : 10 * Math.log10((255 * 255) / mse);
+            const totalPixels = s.length / 4;
+            mse = sumSquaredErr / totalPixels;
+
+            if (mse === 0) {
+                psnr = "∞ (100% Fidelity)";
+            } else {
+                const psnrVal = 10 * Math.log10((255 * 255) / mse);
+                psnr = psnrVal.toFixed(2);
+            }
+        }
 
         return {
             entropy: entropy.toFixed(4),
             mse: mse.toFixed(2),
-            psnr: psnr.toFixed(2),
+            psnr: psnr,
             histogram: histogram
         };
-    },
-
-    _writeSubBlock(targetImgData, destX, destY, destWidth, subBlock) {
-        const bytes = targetImgData.data;
-        const indices = [
-            (destY * destWidth + destX) * 4,             
-            (destY * destWidth + (destX + 1)) * 4,         
-            ((destY + 1) * destWidth + destX) * 4,         
-            ((destY + 1) * destWidth + (destX + 1)) * 4      
-        ];
-
-        subBlock.forEach((bit, i) => {
-            const baseIdx = indices[i];
-            if (bit === 1) {
-                bytes[baseIdx] = 255; bytes[baseIdx + 1] = 255; bytes[baseIdx + 2] = 255; bytes[baseIdx + 3] = 255; 
-            } else {
-                bytes[baseIdx] = 15; bytes[baseIdx + 1] = 23; bytes[baseIdx + 2] = 42; bytes[baseIdx + 3] = 255; 
-            }
-        });
     }
 };
