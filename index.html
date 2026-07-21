@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VisCrypto Studio Pro | Enterprise Visual Cryptography Suite</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+</head>
+<body>
+
+    <div class="background-blobs"></div>
+
+    <header class="navbar-glass">
+        <div class="nav-logo">
+            <i class="fa-solid fa-user-shield"></i>
+            <div>
+                <h2>VisCrypto Studio</h2>
+                <span>Major Security Suite</span>
+            </div>
+        </div>
+        
+        <nav class="nav-links">
+            <button class="nav-tab active" data-target="guide-page"><i class="fa-solid fa-book-open"></i> Manual & Guide</button>
+            <button class="nav-tab" data-target="encryption-page"><i class="fa-solid fa-key"></i> Encryption</button>
+            <button class="nav-tab" data-target="stego-page"><i class="fa-solid fa-user-secret"></i> Steganography</button>
+            <button class="nav-tab" data-target="decryption-page"><i class="fa-solid fa-layer-group"></i> Decryption</button>
+            <button class="nav-tab" data-target="telemetry-page"><i class="fa-solid fa-chart-line"></i> Analytics</button>
+        </nav>
+        
+        <div class="nav-actions">
+            <button id="themeToggleBtn" class="btn-theme-toggle"><i class="fa-solid fa-sun"></i></button>
+            <div class="nav-status"><span class="status-indicator"></span> Ready</div>
+        </div>
+    </header>
+
+    <div class="workspace-wrapper">
+
+        <!-- PAGE 0: DEFAULT INTERACTIVE MANUAL & GUIDE -->
+        <section id="guide-page" class="glass-page active-page">
+            
+            <!-- HERO AUTO-PLAYING LOOPING VIDEO HEADER -->
+            <div class="hero-video-wrapper">
+                <div class="hero-video-header">
+                    <span class="live-pill"><span class="pulse-dot"></span> LIVE DEMO WALKTHROUGH</span>
+                    <h3>Visual Cryptography & Steganography Engine</h3>
+                </div>
+                <div class="hero-video-frame">
+                    <!-- Sample HTML5 Video configured for autoplay, loop, and muted execution -->
+                    <video id="heroDemoVideo" autoplay loop muted playsinline poster="https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?q=80&w=1200&auto=format&fit=crop">
+                        <source src="assets/tutorial.mp4" type="video/mp4">
+                        Your browser does not support the video tag.
+                    </video>
+                    <div class="video-overlay-gradient"></div>
+                </div>
+            </div>
+
+            <!-- PAGE SECTION TITLE BELOW VIDEO -->
+            <div class="page-title" style="margin-top: 30px;">
+                <h3>System Workflows & Operational Manual</h3>
+                <p>Scroll down to explore interactive workflows or jump straight into the cryptosystem modules below.</p>
+            </div>
+
+            <div class="guide-grid">
+                <!-- Workflow Card 1 -->
+                <div class="guide-card">
+                    <div class="card-badge"><i class="fa-solid fa-bolt"></i> Quick Start</div>
+                    <div class="guide-icon"><i class="fa-solid fa-shield-halved"></i></div>
+                    <h4>1. Standard Visual Encryption</h4>
+                    <p>Deconstruct a secret photo into 2 pseudo-random noise shares. Neither share reveals anything on its own, but merging them reconstructs the original photo.</p>
+                    
+                    <div class="step-flow">
+                        <span>Upload Source</span> → <span>Generate Shares</span> → <span>Overlay & Decrypt</span>
+                    </div>
+
+                    <button class="btn-primary start-flow-btn" data-jump="encryption-page">
+                        <i class="fa-solid fa-play"></i> Launch Encryption Studio
+                    </button>
+                </div>
+
+                <!-- Workflow Card 2 -->
+                <div class="guide-card">
+                    <div class="card-badge stego-badge"><i class="fa-solid fa-mask"></i> Stealth Mode</div>
+                    <div class="guide-icon"><i class="fa-solid fa-user-secret"></i></div>
+                    <h4>2. Steganographic Cover Concealment</h4>
+                    <p>Static noise shares can look suspicious. Hide a noise share inside an innocent cover picture (like a cat or landscape) using Least Significant Bit (LSB) encoding.</p>
+                    
+                    <div class="step-flow">
+                        <span>Generate Share</span> → <span>Hide in Cover</span> → <span>Extract Share</span> → <span>Merge</span>
+                    </div>
+
+                    <button class="btn-primary start-flow-btn" data-jump="stego-page">
+                        <i class="fa-solid fa-mask"></i> Launch Stego Studio
+                    </button>
+                </div>
+            </div>
+
+            <!-- Concept Cards -->
+            <div class="concept-banner">
+                <div class="concept-item">
+                    <i class="fa-solid fa-random"></i>
+                    <div>
+                        <h5>Zero-Knowledge Shares</h5>
+                        <p>Individual shares achieve maximum Shannon Entropy (~8.0 bits), looking like 100% random colored static.</p>
+                    </div>
+                </div>
+                <div class="concept-item">
+                    <i class="fa-solid fa-microchip"></i>
+                    <div>
+                        <h5>Bitwise XOR Mathematical Overlay</h5>
+                        <p>Decryption restores 100% of full-color RGB pixel information using fast hardware-accelerated canvas XOR operations.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- PAGE 1: ENCRYPTION -->
+        <section id="encryption-page" class="glass-page">
+            <div class="page-title">
+                <h3>Visual Cryptography Engine</h3>
+                <p>Deconstruct secret images into secure pseudo-random noise share matrices.</p>
+            </div>
+            <div class="workspace-grid">
+                <div class="preview-area" style="flex-direction: column; gap: 15px; min-height: 400px; padding: 20px;">
+                    <div class="viewport-box" id="encryptPreviewBox">
+                        <i class="fa-solid fa-image"></i>
+                        <p>Upload Source Image to Initialize</p>
+                    </div>
+                    
+                    <div style="display: flex; flex-wrap: wrap; gap: 15px; justify-content: center; width: 100%;">
+                        <canvas id="sourceCanvas" style="display:none; max-width: 45%;"></canvas>
+                        <canvas id="binaryCanvas" style="display:none; max-width: 45%;"></canvas>
+                        <canvas id="share1Canvas" style="display:none; max-width: 45%;"></canvas>
+                        <canvas id="share2Canvas" style="display:none; max-width: 45%;"></canvas>
+                    </div>
+                </div>
+
+                <div class="control-area">
+                    <button class="btn-action-light" id="uploadBtn"><i class="fa-solid fa-cloud-arrow-up"></i> Select Source Image</button>
+                    <input type="file" id="imageInput" hidden accept="image/*">
+                    
+                    <div class="mode-select-group">
+                        <label>Cryptography Protocol</label>
+                        <select id="cryptoModeSelect" class="styled-select">
+                            <option value="binary">Binary (Naor-Shamir 2x2 Subpixel)</option>
+                            <option value="rgb" selected>Full Color (Bitwise XOR Entropy)</option>
+                        </select>
+                    </div>
+
+                    <div class="slider-group">
+                        <div class="slider-header">
+                            <label>Binarization Threshold</label>
+                            <span id="thresholdVal">128</span>
+                        </div>
+                        <input type="range" id="thresholdSlider" min="0" max="255" value="128">
+                    </div>
+
+                    <button class="btn-primary" id="processBtn" disabled><i class="fa-solid fa-gears"></i> Generate Shares</button>
+                    <div class="actions-divider"></div>
+                    <div class="result-actions">
+                        <button class="btn-secondary" id="downloadShare1" disabled><i class="fa-solid fa-download"></i> Export Share 1</button>
+                        <button class="btn-secondary" id="downloadShare2" disabled><i class="fa-solid fa-download"></i> Export Share 2</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PAGE 2: STEGANOGRAPHY -->
+        <section id="stego-page" class="glass-page">
+            <div class="page-title">
+                <h3>LSB Steganographic Carrier Engine</h3>
+                <p>Embed pseudo-random shares into innocent cover photos to conceal encryption traces.</p>
+            </div>
+            <div class="workspace-grid">
+                <div class="preview-area" style="flex-direction: column; gap: 15px; min-height: 400px; padding: 20px;">
+                    <div class="viewport-box" id="stegoPreviewBox">
+                        <i class="fa-solid fa-user-secret"></i>
+                        <p>Generate Shares First, Then Load a Cover Image</p>
+                    </div>
+                    <div style="display: flex; gap: 15px; justify-content: center; width: 100%;">
+                        <canvas id="coverCanvas" style="display:none; max-width: 45%;"></canvas>
+                        <canvas id="stegoCanvas" style="display:none; max-width: 45%;"></canvas>
+                    </div>
+                </div>
+                <div class="control-area">
+                    <button class="btn-action-light" id="uploadCoverBtn"><i class="fa-solid fa-file-image"></i> Select Innocent Cover Photo</button>
+                    <input type="file" id="coverInput" hidden accept="image/*">
+                    
+                    <div class="slider-group">
+                        <label>Target Share to Conceal</label>
+                        <select id="stegoTargetSelect" class="styled-select">
+                            <option value="1">Conceal Share 1 inside Cover</option>
+                            <option value="2">Conceal Share 2 inside Cover</option>
+                        </select>
+                    </div>
+
+                    <button class="btn-primary" id="embedStegoBtn" disabled><i class="fa-solid fa-mask"></i> Embed LSB Stego Carrier</button>
+                    <button class="btn-primary" id="extractStegoBtn"><i class="fa-solid fa-key"></i> Extract Share from Stego Image</button>
+                    <div class="actions-divider"></div>
+                    <button class="btn-secondary" id="downloadStegoBtn" disabled><i class="fa-solid fa-download"></i> Download Stego Carrier Image</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- PAGE 3: DECRYPTION -->
+        <section id="decryption-page" class="glass-page">
+            <div class="page-title">
+                <h3>Optical Decryption Compositor</h3>
+                <p>Reconstruct spatial shares using bitwise matrix alignment or optical overlay simulation.</p>
+            </div>
+            <div class="workspace-grid">
+                <div class="preview-area">
+                    <div class="viewport-box" id="decryptPreviewBox">
+                        <i class="fa-solid fa-layer-group"></i>
+                        <p>Awaiting Share Mount</p>
+                    </div>
+                    <canvas id="compositeCanvas" style="display:none;"></canvas>
+                </div>
+                <div class="control-area">
+                    <div class="upload-split-row">
+                        <button class="btn-action-light file-stub" id="uploadShare1Btn"><i class="fa-solid fa-file-image"></i> Load Share 1</button>
+                        <button class="btn-action-light file-stub" id="uploadShare2Btn"><i class="fa-solid fa-file-image"></i> Load Share 2</button>
+                    </div>
+                    <input type="file" id="share1Input" hidden accept="image/*">
+                    <input type="file" id="share2Input" hidden accept="image/*">
+                    
+                    <button class="btn-primary" id="mergeBtn" disabled><i class="fa-solid fa-eye"></i> Execute Decryption Reconstruction</button>
+                    <div class="actions-divider"></div>
+                    <button class="btn-secondary w-100" id="clearCompositeBtn"><i class="fa-solid fa-trash-can"></i> Reset Compositor</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- PAGE 4: TELEMETRY -->
+        <section id="telemetry-page" class="glass-page">
+            <div class="page-title">
+                <h3>Cryptographic Telemetry & Analytics</h3>
+                <p>Real-time statistical validation of information-theoretic security metrics.</p>
+            </div>
+            <div class="metrics-grid">
+                <div class="metric-card">
+                    <h4>Shannon Entropy Rating</h4>
+                    <h2 id="entropyVal">0.0000 Bits</h2>
+                    <p>Measures visual randomness. True cryptographic noise achieves maximum entropy (~8.00 bits/pixel).</p>
+                </div>
+                <div class="metric-card">
+                    <h4>Peak Signal-to-Noise Ratio (PSNR)</h4>
+                    <h2 id="psnrVal">0.00 dB</h2>
+                    <p>Calculates signal reconstruction accuracy between original source and decrypted output.</p>
+                </div>
+                <div class="metric-card">
+                    <h4>Mean Squared Error (MSE)</h4>
+                    <h2 id="mseVal">0.00</h2>
+                    <p>Quantifies raw pixel distortion variance across spatial channel maps.</p>
+                </div>
+            </div>
+
+            <div style="margin-top: 25px; background: rgba(255,255,255,0.05); padding: 20px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.1);">
+                <h4>Channel Intensity Histogram Analysis</h4>
+                <canvas id="histogramCanvas" style="width: 100%; height: 180px; margin-top: 10px;"></canvas>
+            </div>
+        </section>
+
+    </div>
+
+    <script src="js/crypto.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
